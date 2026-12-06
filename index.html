@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Layered Tech Industries - Factory Intelligence Dashboard</title>
+<!-- Tailwind CSS CDN with forms and container plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- FontAwesome Icons for Industrial & Interface Elements -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f5ff',
+              100: '#e0ecfe',
+              500: '#4f46e5',
+              600: '#4338ca',
+            },
+            canvas: '#e9f0f8',
+            surface: 'rgba(255, 255, 255, 0.88)',
+            accent: {
+              purple: '#6366f1',
+              violet: '#8b5cf6',
+              coral: '#f97316',
+              amber: '#f59e0b',
+              emerald: '#10b981'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          boxShadow: {
+            'soft-card': '0 10px 25px -5px rgba(112, 144, 176, 0.12), 0 8px 10px -6px rgba(112, 144, 176, 0.08)',
+            'float-pill': '0 4px 18px 0 rgba(79, 70, 229, 0.15)',
+            'glow-purple': '0 0 20px rgba(99, 102, 241, 0.35)'
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Page Styling -->
+<style data-purpose="custom-styling">
+    body {
+      background: linear-gradient(135deg, #eaf0f9 0%, #dbe7f6 50%, #e2ecf9 100%);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism surfaces */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(240, 244, 250, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(180, 196, 218, 0.7);
+      border-radius: 999px;
+    }
+
+    /* Pulse dot styling */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.4); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .status-ring::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse-ring 2s infinite ease-out;
+    }
+
+    /* Telemetry indicator pointer line */
+    .telemetry-node {
+      position: relative;
+    }
+    .telemetry-node::after {
+      content: '';
+      position: absolute;
+      background: rgba(99, 102, 241, 0.35);
+    }
+  </style>
+<!-- END: Custom Page Styling -->
+</head>
+<body class="text-slate-700 antialiased p-2 lg:p-4 selection:bg-indigo-500 selection:text-white">
+<!-- BEGIN: Application Shell -->
+<div class="max-w-[1720px] mx-auto min-h-[96vh] rounded-3xl overflow-hidden shadow-2xl border border-white/60 bg-[#edf3fc]/90 flex flex-col transition-all duration-300">
+<!-- BEGIN: Top Navigation & Header Bar -->
+<header class="h-18 glass-panel px-6 py-3.5 border-b border-slate-200/60 flex items-center justify-between gap-4 z-30">
+<!-- Company Branding & Logo -->
+<div class="flex items-center gap-4 min-w-[280px]">
+<div class="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 shadow-md shadow-indigo-500/30 text-white">
+<i class="fa-solid fa-atom text-xl animate-spin" style="animation-duration: 18s;"></i>
+<span class="absolute -top-1 -right-1 flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-lg font-bold tracking-tight text-slate-800">Layered Tech Industries</span>
+<span class="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">v4.8 LTS</span>
+</div>
+<p class="text-xs text-slate-500 font-medium flex items-center gap-2">
+<span>Precision Automation Core</span>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+<span class="text-emerald-600 font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block relative status-ring"></span>
+              ALL SYSTEMS ONLINE
+            </span>
+</p>
+</div>
+</div>
+<!-- Center Search & Command Palette -->
+<div class="flex-1 max-w-xl mx-4">
+<div class="relative flex items-center">
+<i class="fa-solid fa-magnifying-glass absolute left-4 text-slate-400 text-sm"></i>
+<input class="w-full pl-11 pr-24 py-2.5 text-xs lg:text-sm bg-white/70 hover:bg-white focus:bg-white rounded-full border border-slate-200/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-slate-700 placeholder-slate-400 transition-all outline-none" placeholder="Search robotic cells, telemetry tags, batch #, or logs (Press '/' to focus)..." type="text"/>
+<div class="absolute right-3.5 flex items-center gap-1.5">
+<kbd class="px-2 py-0.5 text-[10px] font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded">⌘K</kbd>
+</div>
+</div>
+</div>
+<!-- Action Items & User Authentication Switcher -->
+<div class="flex items-center gap-3">
+<!-- Live Alert Notification Badge -->
+<button class="relative p-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/70 shadow-sm transition hover:scale-105" title="Notifications">
+<i class="fa-regular fa-bell text-sm"></i>
+<span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-white"></span>
+</button>
+<!-- Enterprise Status Button -->
+<button class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-md shadow-slate-900/10 transition-all">
+<i class="fa-solid fa-crown text-amber-400"></i>
+<span>Enterprise Pro</span>
+</button>
+<!-- Dual Access Hub / Auth Trigger Button -->
+<button class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white border border-indigo-200 shadow-sm hover:border-indigo-400 transition-all group" id="toggleAuthModalBtn" onclick="toggleAuthModal()">
+<div class="w-8 h-8 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-xs border border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white transition">
+<i class="fa-solid fa-shield-halved text-xs"></i>
+</div>
+<div class="text-left hidden md:block">
+<div class="text-[11px] font-bold text-slate-800 leading-tight flex items-center gap-1">
+<span>Station Operator</span>
+<i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+</div>
+<div class="text-[10px] text-indigo-600 font-medium">Admin / User Dual Mode</div>
+</div>
+</button>
+<!-- Dark/Light Mode Dummy Toggle -->
+<button class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition" title="Toggle Display Tone">
+<i class="fa-regular fa-moon text-sm"></i>
+</button>
+</div>
+</header>
+<!-- END: Top Navigation & Header Bar -->
+<!-- BEGIN: Main Dashboard Body (Sidebar + Content Workspace) -->
+<div class="flex-1 flex overflow-hidden">
+<!-- BEGIN: Left Slim Dark Dock Sidebar -->
+<aside class="w-18 bg-[#111625] text-slate-400 flex flex-col items-center py-6 justify-between border-r border-slate-800 shadow-xl shrink-0 z-20">
+<!-- Main Application Navigation Icons -->
+<div class="flex flex-col items-center gap-5 w-full">
+<!-- Logo Symbol -->
+<div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white mb-2 shadow-lg shadow-indigo-500/20">
+<i class="fa-solid fa-shapes text-sm"></i>
+</div>
+<!-- Active Dashboard Icon -->
+<a class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 transition" href="#" title="Primary Dashboard">
+<i class="fa-solid fa-grip-vertical text-base"></i>
+</a>
+<!-- Telemetry / Robotics -->
+<a class="w-11 h-11 rounded-2xl hover:bg-slate-800/80 hover:text-white flex items-center justify-center transition" href="#" title="Robotics Cell Fleet">
+<i class="fa-solid fa-robot text-base"></i>
+</a>
+<!-- Data Analytics -->
+<a class="w-11 h-11 rounded-2xl hover:bg-slate-800/80 hover:text-white flex items-center justify-center transition" href="#" title="Production Yield Analytics">
+<i class="fa-solid fa-chart-pie text-base"></i>
+</a>
+<!-- Industrial Sensor Diagnostics -->
+<a class="w-11 h-11 rounded-2xl hover:bg-slate-800/80 hover:text-white flex items-center justify-center transition" href="#" title="Hardware Telemetry">
+<i class="fa-solid fa-microchip text-base"></i>
+</a>
+<!-- Automated Workflows -->
+<a class="w-11 h-11 rounded-2xl hover:bg-slate-800/80 hover:text-white flex items-center justify-center transition" href="#" title="Pipeline Orchestration">
+<i class="fa-solid fa-network-wired text-base"></i>
+</a>
+</div>
+<!-- Lower Preferences & System Exit -->
+<div class="flex flex-col items-center gap-4 w-full">
+<a class="w-11 h-11 rounded-2xl hover:bg-slate-800/80 hover:text-white flex items-center justify-center transition" href="#" title="Settings &amp; Protocols">
+<i class="fa-solid fa-sliders text-base"></i>
+</a>
+<button class="w-11 h-11 rounded-2xl hover:bg-red-500/20 hover:text-red-400 flex items-center justify-center text-slate-400 transition" onclick="toggleAuthModal()" title="Switch Portal / Lock Screen">
+<i class="fa-solid fa-arrow-right-from-bracket text-base"></i>
+</button>
+</div>
+</aside>
+<!-- END: Left Slim Dark Dock Sidebar -->
+<!-- BEGIN: Core Content Viewport -->
+<main class="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6">
+<!-- SECTION: Title Bar & Dynamic Breadcrumbs -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<h1 class="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+<span>Factory Dashboard</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span> Unit Cell #04 Active
+              </span>
+</h1>
+<p class="text-xs lg:text-sm text-slate-500 font-medium">Real-time kinematic monitoring, energy distribution &amp; core assembly line status.</p>
+</div>
+<!-- Dual Portal Switch Pill & Controls -->
+<div class="flex items-center gap-2 bg-white/80 p-1.5 rounded-2xl border border-slate-200/90 shadow-sm">
+<button class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition" id="btnRoleOperator" onclick="setAuthRole('operator')">
+<i class="fa-solid fa-user-check mr-1.5"></i> Operator Mode
+            </button>
+<button class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition" id="btnRoleAdmin" onclick="setAuthRole('admin')">
+<i class="fa-solid fa-shield mr-1.5 text-amber-500"></i> Admin Access
+            </button>
+<div class="h-4 w-px bg-slate-200 mx-1"></div>
+<button class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-800 font-medium flex items-center gap-1">
+<i class="fa-solid fa-calendar-day text-slate-400"></i> May 2026
+            </button>
+</div>
+</div>
+<!-- BEGIN: Top Workspace Grid (Robotic Visualizer + Top-Right Bar Chart) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+<!-- BEGIN: Center Hero Robotic Cell Telemetry Card -->
+<div class="xl:col-span-8 glass-panel rounded-3xl p-6 relative overflow-hidden shadow-soft-card border border-white/80 group">
+<!-- Top Controls in Visualizer Card -->
+<div class="flex items-center justify-between relative z-10 mb-2">
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-xl bg-slate-900 text-white font-mono text-xs font-semibold tracking-wide">
+                  ROBOTIC CELL :: KUKA-AX900
+                </span>
+<span class="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+<i class="fa-solid fa-satellite-dish text-indigo-500"></i> High-Rate Telemetry 240Hz
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-xl bg-white/80 hover:bg-white text-slate-600 text-xs border border-slate-200 transition shadow-sm" title="Expand Viewport">
+<i class="fa-solid fa-expand"></i>
+</button>
+<button class="p-2 rounded-xl bg-white/80 hover:bg-white text-slate-600 text-xs border border-slate-200 transition shadow-sm" title="Recalibrate Nodes">
+<i class="fa-solid fa-arrows-rotate"></i>
+</button>
+</div>
+</div>
+<!-- Visual Stage Area with Photographic Background & Robotic Arm Callouts -->
+<div class="relative w-full h-[360px] md:h-[400px] rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-200/60 mt-3">
+<!-- Actual Industrial Robotic Arm Image from Snapshot -->
+<img alt="High-tech modern industrial robotic arm in a clean high-tech automated manufacturing facility laboratory" class="w-full h-full object-cover object-center filter brightness-[1.02] contrast-[1.03] transition duration-700 ease-out group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDdpgCE0loDS9l9vBp37Buum6g-gnHviDXo36Ic6y0Y4Iczap6NIAfcrel-SpGvDHpXqpn-nms9nwj6mOT0a26BCMmGpMHCri1Ewo--kVRsEUGVWwfwHOodbu5me48YJFnZVSxiESWEJM7i62FZDrYOIADTGBmDV_L6J80fQMvtn-x-grwjl0S5_vWSleeukQOWNCPASWI-d6ES_ceJfLqBCJAom1Uec20ENW2"/>
+<!-- Atmospheric Lighting / Subtle Vignette Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-white/20 pointer-events-none"></div>
+<!-- FLOATING CALLOUT 1: Cycle Velocity (Top Left) -->
+<div class="absolute top-8 left-8 z-10 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/90 min-w-[170px] transform hover:-translate-y-1 transition duration-300">
+<div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+<span class="font-semibold text-slate-700">Cycle Velocity</span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+</div>
+<div class="text-[11px] font-semibold text-emerald-600 mb-1">Status: Nominal</div>
+<div class="text-3xl font-extrabold text-slate-900 tracking-tight font-mono">1.2<span class="text-base text-slate-500 font-sans ml-0.5">s</span></div>
+<div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-amber-500 h-full rounded-full" style="width: 84%"></div>
+</div>
+</div>
+<!-- FLOATING CALLOUT 2: Motion Accuracy (Center Right) -->
+<div class="absolute top-16 right-8 md:right-16 z-10 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/90 min-w-[185px] transform hover:-translate-y-1 transition duration-300">
+<div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+<span class="font-semibold text-slate-700">Motion Accuracy</span>
+<i class="fa-solid fa-robot text-indigo-500 text-xs"></i>
+</div>
+<div class="text-[11px] font-semibold text-indigo-600 mb-1">Status: Optimal</div>
+<div class="text-3xl font-extrabold text-slate-900 tracking-tight font-mono">99.8<span class="text-base text-slate-500 font-sans ml-0.5">%</span></div>
+<div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-1">
+<span class="text-emerald-600 font-bold">▲ 0.04%</span> vs baseline
+                </div>
+</div>
+<!-- FLOATING CALLOUT 3: Thermal Load (Lower Right) -->
+<div class="absolute bottom-6 right-8 md:right-24 z-10 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/90 min-w-[170px] transform hover:-translate-y-1 transition duration-300">
+<div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+<span class="font-semibold text-slate-700">Thermal Load</span>
+<i class="fa-solid fa-temperature-half text-orange-500 text-xs"></i>
+</div>
+<div class="text-[11px] font-semibold text-emerald-600 mb-1">Status: Stable</div>
+<div class="text-3xl font-extrabold text-slate-900 tracking-tight font-mono">42.5<span class="text-base text-slate-500 font-sans ml-0.5">°C</span></div>
+<div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-gradient-to-r from-emerald-500 to-amber-500 h-full rounded-full" style="width: 48%"></div>
+</div>
+</div>
+<!-- Interactive Robotic Articulation Axis Pin Tag -->
+<div class="hidden sm:flex absolute bottom-12 left-1/3 z-10 items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md text-white text-[11px] font-mono border border-white/20">
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+<span>Joint 04: Harmonic Drive Active</span>
+</div>
+</div>
+</div>
+<!-- END: Center Hero Robotic Cell Telemetry Card -->
+<!-- BEGIN: Top Right Analytics Chart Card -->
+<div class="xl:col-span-4 glass-panel rounded-3xl p-6 flex flex-col justify-between shadow-soft-card border border-white/80">
+<div>
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="text-base font-bold text-slate-800">Production Yield &amp; Energy</h3>
+<p class="text-xs text-slate-500">Dual metric harmonic distribution</p>
+</div>
+<span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-xl border border-indigo-100">
+                  May 2026
+                </span>
+</div>
+<!-- Metrics Legend Box -->
+<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 mb-5 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-md bg-indigo-600"></div>
+<div>
+<span class="text-slate-500 text-[11px] block">Net Yield</span>
+<span class="font-bold text-slate-800 font-mono">10,120.00 u</span>
+</div>
+</div>
+<div class="h-6 w-px bg-slate-200"></div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-md bg-amber-500"></div>
+<div>
+<span class="text-slate-500 text-[11px] block">Energy Intake</span>
+<span class="font-bold text-slate-800 font-mono">1,050.42 kWh</span>
+</div>
+</div>
+</div>
+<!-- Stylized Bar Chart corresponding to Reference Graphic -->
+<div class="relative pt-6 pb-2">
+<!-- Grid background guidelines -->
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-40">
+<div class="border-b border-dashed border-slate-300 w-full text-[10px] text-slate-400 font-mono text-right pr-1">100%</div>
+<div class="border-b border-dashed border-slate-300 w-full text-[10px] text-slate-400 font-mono text-right pr-1">75%</div>
+<div class="border-b border-dashed border-slate-300 w-full text-[10px] text-slate-400 font-mono text-right pr-1">50%</div>
+<div class="border-b border-dashed border-slate-300 w-full text-[10px] text-slate-400 font-mono text-right pr-1">25%</div>
+<div class="border-b border-slate-300 w-full text-[10px] text-slate-400 font-mono text-right pr-1">0%</div>
+</div>
+<!-- Vertical Pill Columns -->
+<div class="h-52 flex items-end justify-between px-3 relative z-10 pt-4">
+<!-- Bar 1: Feb -->
+<div class="flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-7 sm:w-8 flex flex-col items-center gap-1.5 h-36 justify-end">
+<div class="w-full bg-gradient-to-t from-indigo-300 to-indigo-200 rounded-xl h-20 transition group-hover:brightness-95"></div>
+<div class="w-full bg-gradient-to-b from-amber-200 to-amber-300 rounded-xl h-12 transition group-hover:brightness-95"></div>
+</div>
+<span class="text-[11px] font-semibold text-slate-400 group-hover:text-slate-700">Feb</span>
+</div>
+<!-- Bar 2: Mar -->
+<div class="flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-7 sm:w-8 flex flex-col items-center gap-1.5 h-44 justify-end">
+<div class="w-full bg-gradient-to-t from-indigo-400 to-indigo-300 rounded-xl h-28 transition group-hover:brightness-95"></div>
+<div class="w-full bg-gradient-to-b from-orange-300 to-orange-400 rounded-xl h-14 transition group-hover:brightness-95"></div>
+</div>
+<span class="text-[11px] font-semibold text-slate-400 group-hover:text-slate-700">Mar</span>
+</div>
+<!-- Bar 3: Apr -->
+<div class="flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-7 sm:w-8 flex flex-col items-center gap-1.5 h-48 justify-end">
+<div class="w-full bg-gradient-to-t from-indigo-500 to-indigo-400 rounded-xl h-36 shadow-sm transition group-hover:brightness-95"></div>
+<div class="w-full bg-gradient-to-b from-orange-400 to-orange-500 rounded-xl h-16 transition group-hover:brightness-95"></div>
+</div>
+<span class="text-[11px] font-semibold text-slate-400 group-hover:text-slate-700">Apr</span>
+</div>
+<!-- Bar 4: May (Highlighted/Current) -->
+<div class="flex flex-col items-center gap-2 group cursor-pointer relative">
+<div class="absolute -top-3 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-bold shadow-md shadow-indigo-600/30">
+                      PEAK
+                    </div>
+<div class="w-8 sm:w-9 flex flex-col items-center gap-1.5 h-52 justify-end">
+<div class="w-full bg-gradient-to-t from-indigo-700 via-indigo-600 to-violet-400 rounded-xl h-44 shadow-lg shadow-indigo-500/20 ring-2 ring-indigo-300/50"></div>
+<div class="w-full bg-gradient-to-b from-orange-500 to-amber-600 rounded-xl h-20 shadow-md shadow-orange-500/20"></div>
+</div>
+<span class="text-[11px] font-bold text-indigo-700">May</span>
+</div>
+<!-- Bar 5: Jun -->
+<div class="flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-7 sm:w-8 flex flex-col items-center gap-1.5 h-38 justify-end">
+<div class="w-full bg-gradient-to-t from-indigo-300 to-indigo-200 rounded-xl h-22 transition group-hover:brightness-95"></div>
+<div class="w-full bg-gradient-to-b from-amber-200 to-amber-300 rounded-xl h-14 transition group-hover:brightness-95"></div>
+</div>
+<span class="text-[11px] font-semibold text-slate-400 group-hover:text-slate-700">Jun</span>
+</div>
+<!-- Bar 6: Jul -->
+<div class="flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-7 sm:w-8 flex flex-col items-center gap-1.5 h-32 justify-end">
+<div class="w-full bg-gradient-to-t from-indigo-200 to-indigo-100 rounded-xl h-16 transition group-hover:brightness-95"></div>
+<div class="w-full bg-gradient-to-b from-amber-100 to-amber-200 rounded-xl h-10 transition group-hover:brightness-95"></div>
+</div>
+<span class="text-[11px] font-semibold text-slate-400 group-hover:text-slate-700">Jul</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer summary indicator -->
+<div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+<span class="flex items-center gap-1.5">
+<i class="fa-solid fa-arrow-trend-up text-emerald-500"></i>
+<span class="font-semibold text-slate-700">+14.2%</span> efficiency index
+              </span>
+<button class="text-indigo-600 font-semibold hover:underline">Full Audit →</button>
+</div>
+</div>
+<!-- END: Top Right Analytics Chart Card -->
+</div>
+<!-- END: Top Workspace Grid -->
+<!-- BEGIN: Bottom Metrics Row (Donut Gauge, System Logs, Production Core & Portal Auth) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-6">
+<!-- CARD 1: Industrial Metrics (Donut Gauge) -->
+<div class="xl:col-span-4 glass-panel rounded-3xl p-6 shadow-soft-card border border-white/80 flex flex-col justify-between">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="text-base font-bold text-slate-800">Industrial Metrics</h3>
+<p class="text-xs text-slate-500">Resource load distribution</p>
+</div>
+<div class="relative">
+<button class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 transition">
+<span>Capacity</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+</button>
+</div>
+</div>
+<!-- Radial Gauge & Donut Visualization -->
+<div class="flex items-center justify-between gap-4 my-2">
+<!-- Radial Ring -->
+<div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+<!-- SVG Conic Ring representation -->
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 120 120">
+<!-- Background circle -->
+<circle cx="60" cy="60" fill="transparent" r="48" stroke="#e2e8f0" stroke-width="16"></circle>
+<!-- AI Processing (10%) -->
+<circle cx="60" cy="60" fill="transparent" r="48" stroke="#334155" stroke-dasharray="301.6" stroke-dashoffset="271.4" stroke-width="16"></circle>
+<!-- Thermal Control (24%) -->
+<circle class="transform origin-center rotate-[36deg]" cx="60" cy="60" fill="transparent" r="48" stroke="#f97316" stroke-dasharray="301.6" stroke-dashoffset="229.2" stroke-width="16"></circle>
+<!-- Power Reserve (29%) -->
+<circle class="transform origin-center rotate-[122deg]" cx="60" cy="60" fill="transparent" r="48" stroke="#fbbf24" stroke-dasharray="301.6" stroke-dashoffset="214.1" stroke-width="16"></circle>
+<!-- Active Assembly (37%) -->
+<circle class="transform origin-center rotate-[226deg]" cx="60" cy="60" fill="transparent" r="48" stroke="#6366f1" stroke-dasharray="301.6" stroke-dashoffset="189.9" stroke-width="16"></circle>
+</svg>
+<!-- Center readout -->
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-2xl font-black text-slate-900 tracking-tight">100%</span>
+<span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Total Cap.</span>
+</div>
+</div>
+<!-- Legend Listing -->
+<div class="flex-1 space-y-2.5 text-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+<span class="text-slate-600 font-medium">Active Assembly</span>
+</div>
+<span class="font-bold text-slate-900 font-mono">37%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+<span class="text-slate-600 font-medium">Power Reserve</span>
+</div>
+<span class="font-bold text-slate-900 font-mono">29%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+<span class="text-slate-600 font-medium">Thermal Control</span>
+</div>
+<span class="font-bold text-slate-900 font-mono">24%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+<span class="text-slate-600 font-medium">AI Processing</span>
+</div>
+<span class="font-bold text-slate-900 font-mono">10%</span>
+</div>
+</div>
+</div>
+<div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+<span>All nodes within boundary specs</span>
+<span class="font-semibold text-emerald-600">Healthy</span>
+</div>
+</div>
+<!-- CARD 2: System Activity Logs -->
+<div class="xl:col-span-5 glass-panel rounded-3xl p-6 shadow-soft-card border border-white/80 flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<div>
+<h3 class="text-base font-bold text-slate-800">System Logs</h3>
+<p class="text-xs text-slate-500">Chronological telemetry audit chain</p>
+</div>
+<button class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition">See All</button>
+</div>
+<!-- List Entries -->
+<div class="space-y-2.5 my-2">
+<!-- Log item 1 -->
+<div class="p-2.5 rounded-2xl bg-white/70 hover:bg-white border border-slate-100 flex items-center justify-between transition group shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+<i class="fa-solid fa-code-commit"></i>
+</div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 transition">Firmware Update</h4>
+<span class="text-[10px] text-slate-400">OTA v4.81-Patch installed</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-semibold bg-indigo-100 text-indigo-700">System</span>
+<span class="text-[11px] text-slate-400 font-medium">May 12, 2026</span>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+</div>
+</div>
+<!-- Log item 2 -->
+<div class="p-2.5 rounded-2xl bg-white/70 hover:bg-white border border-slate-100 flex items-center justify-between transition group shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs">
+<i class="fa-solid fa-screwdriver-wrench"></i>
+</div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 transition">Joint Calibration</h4>
+<span class="text-[10px] text-slate-400">Axis 3 offset ±0.002mm aligned</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-800 text-white">Hardware</span>
+<span class="text-[11px] text-slate-400 font-medium">May 11, 2026</span>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+</div>
+</div>
+<!-- Log item 3 -->
+<div class="p-2.5 rounded-2xl bg-white/70 hover:bg-white border border-slate-100 flex items-center justify-between transition group shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs">
+<i class="fa-solid fa-route"></i>
+</div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 transition">Route Optimized</h4>
+<span class="text-[10px] text-slate-400">Path traversal latency reduced</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-semibold bg-orange-100 text-orange-700">Logistics</span>
+<span class="text-[11px] text-slate-400 font-medium">May 10, 2026</span>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+</div>
+</div>
+<!-- Log item 4 -->
+<div class="p-2.5 rounded-2xl bg-white/70 hover:bg-white border border-slate-100 flex items-center justify-between transition group shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xs">
+<i class="fa-solid fa-shield-cat"></i>
+</div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 transition">Sensor Scan</h4>
+<span class="text-[10px] text-slate-400">LiDAR perimeter validated</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-semibold bg-purple-100 text-purple-700">Security</span>
+<span class="text-[11px] text-slate-400 font-medium">May 09, 2026</span>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+</div>
+</div>
+</div>
+<div class="pt-2 text-[11px] text-slate-400 text-center font-mono">
+              SHA-256 Validated • LayeredTech Immutable Event-Ledger
+            </div>
+</div>
+<!-- CARD 3: Production Core Glowing Panel -->
+<div class="xl:col-span-3 rounded-3xl p-6 relative overflow-hidden shadow-soft-card text-white flex flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-600 to-purple-600">
+<!-- Decorative Wave / Background Glow -->
+<div class="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-orange-400/30 blur-2xl pointer-events-none"></div>
+<div class="absolute top-0 right-0 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+<div class="relative z-10">
+<div class="flex items-center justify-between mb-3">
+<span class="text-[10px] font-bold tracking-widest uppercase bg-white/20 px-2.5 py-1 rounded-lg backdrop-blur-md">
+                  Core Sync
+                </span>
+<span class="flex h-2.5 w-2.5 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-400"></span>
+</span>
+</div>
+<h3 class="text-xl font-bold tracking-tight mb-1">Production Core</h3>
+<p class="text-xs text-indigo-100 font-light leading-relaxed">
+                Streamline automated cycles with real-time hardware telemetry and neural load-balancing.
+              </p>
+</div>
+<!-- Stylized Wave Graphic Chart -->
+<div class="relative my-4 z-10">
+<svg class="w-full h-20 overflow-visible" viewbox="0 0 200 80">
+<defs>
+<lineargradient id="waveGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"></stop>
+<stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<path d="M 0,60 Q 50,15 100,50 T 200,20 L 200,80 L 0,80 Z" fill="url(#waveGrad)"></path>
+<path d="M 0,60 Q 50,15 100,50 T 200,20" fill="transparent" stroke="#ffffff" stroke-width="2.5"></path>
+<circle cx="100" cy="50" fill="#f97316" r="4.5" stroke="#ffffff" stroke-width="2"></circle>
+<circle cx="200" cy="20" fill="#ffffff" r="4.5"></circle>
+</svg>
+<!-- Metrics Floating Ticks -->
+<div class="flex justify-between text-[10px] font-mono text-indigo-200 mt-1">
+<span>00:00</span>
+<span class="font-bold text-white">400 hz</span>
+<span class="font-bold text-orange-200">800 hz</span>
+<span>1200 hz</span>
+</div>
+</div>
+<!-- CTA / Live Hardware Indicator -->
+<div class="relative z-10 pt-2 border-t border-white/20 flex items-center justify-between">
+<span class="text-xs font-semibold tracking-wide">Sync Integrity: 99.99%</span>
+<button class="px-3 py-1.5 rounded-xl bg-white text-indigo-700 text-xs font-bold hover:bg-indigo-50 shadow-md transition" onclick="toggleAuthModal()">
+                Portal Switch
+              </button>
+</div>
+</div>
+</div>
+<!-- END: Bottom Metrics Row -->
+</main>
+<!-- END: Core Content Viewport -->
+</div>
+<!-- END: Main Dashboard Body -->
+</div>
+<!-- END: Application Shell -->
+<!-- BEGIN: Interactive Dual Portal Authentication Modal / Drawer Card -->
+<div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300" id="authModal">
+<div class="bg-white rounded-3xl shadow-2xl border border-white/80 max-w-lg w-full overflow-hidden transform scale-95 transition-transform duration-300" id="authModalContent">
+<!-- Modal Header -->
+<div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-6 relative">
+<button class="absolute top-5 right-5 text-slate-400 hover:text-white transition" onclick="toggleAuthModal()">
+<i class="fa-solid fa-xmark text-lg"></i>
+</button>
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-indigo-300">
+<i class="fa-solid fa-fingerprint text-xl"></i>
+</div>
+<div>
+<h3 class="text-lg font-bold">Layered Tech Dual Portal Access</h3>
+<p class="text-xs text-indigo-200">Switch workspace access credentials</p>
+</div>
+</div>
+<!-- Mode Select Tabs -->
+<div class="grid grid-cols-2 gap-2 mt-4 bg-white/10 p-1 rounded-2xl">
+<button class="py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow" id="tabAdmin" onclick="switchAuthTab('admin')">
+<i class="fa-solid fa-user-shield"></i>
+<span>Admin Portal</span>
+</button>
+<button class="py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-indigo-200 hover:text-white" id="tabOperator" onclick="switchAuthTab('operator')">
+<i class="fa-solid fa-user-gear"></i>
+<span>Operator / User</span>
+</button>
+</div>
+</div>
+<!-- Modal Body / Form Container -->
+<div class="p-6 space-y-4">
+<!-- Role Status Notice -->
+<div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-start gap-3" id="roleNotice">
+<i class="fa-solid fa-circle-info text-indigo-600 mt-0.5 text-sm"></i>
+<div class="text-xs">
+<span class="font-bold text-indigo-900" id="roleNoticeTitle">Administrator Level 5 Elevation</span>
+<p class="text-indigo-700/80 mt-0.5" id="roleNoticeDesc">Grants override privileges for robot arm kinematic tolerances, firmware push, and emergency braking overrides.</p>
+</div>
+</div>
+<!-- Quick Credentials Form -->
+<form class="space-y-3" onsubmit="handleAuthSubmit(event)">
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1" id="identifierLabel">Security ID / Email</label>
+<div class="relative">
+<i class="fa-regular fa-envelope absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+<input class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" id="inputUser" type="text" value="admin.director@layeredtech.internal"/>
+</div>
+</div>
+<div>
+<label class="block text-xs font-semibold text-slate-700 mb-1">Passcode / Biometric Token</label>
+<div class="relative">
+<i class="fa-solid fa-key absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+<input class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" type="password" value="••••••••••••"/>
+<button class="absolute right-3.5 top-2.5 text-xs text-slate-400 hover:text-slate-600" type="button">
+<i class="fa-regular fa-eye"></i>
+</button>
+</div>
+</div>
+<!-- Hardware Access Token Simulation -->
+<div class="flex items-center justify-between text-xs pt-1">
+<label class="flex items-center gap-2 cursor-pointer text-slate-600">
+<input checked="" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" type="checkbox"/>
+<span>YubiKey FIDO2 Attached</span>
+</label>
+<a class="text-indigo-600 font-semibold hover:underline" href="#">SSO / SAML 2.0</a>
+</div>
+<!-- Submit Buttons -->
+<div class="pt-3 flex gap-3">
+<button class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2" type="submit">
+<i class="fa-solid fa-lock-open text-xs"></i>
+<span id="authSubmitText">Authenticate &amp; Elevate Session</span>
+</button>
+<button class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" onclick="toggleAuthModal()" type="button">
+              Cancel
+            </button>
+</div>
+</form>
+<!-- Simulated Badge Permissions List -->
+<div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+<span>Role Scope: #LT-ROOT-GLOBAL</span>
+<span class="text-emerald-600 font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hardware Linked
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- END: Interactive Dual Portal Authentication Modal -->
+<!-- BEGIN: Interactive Dashboard Functionality Script -->
+<script data-purpose="dashboard-interactivity">
+    // State management
+    let activePortal = 'admin';
+
+    // Toggle Modal Visibility
+    function toggleAuthModal() {
+      const modal = document.getElementById('authModal');
+      const content = document.getElementById('authModalContent');
+      
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+          modal.classList.remove('opacity-0');
+          content.classList.remove('scale-95');
+          content.classList.add('scale-100');
+        }, 10);
+      } else {
+        modal.classList.add('opacity-0');
+        content.classList.remove('scale-100');
+        content.classList.add('scale-95');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+        }, 250);
+      }
+    }
+
+    // Switch Tab within Auth Modal
+    function switchAuthTab(role) {
+      activePortal = role;
+      const tabAdmin = document.getElementById('tabAdmin');
+      const tabOperator = document.getElementById('tabOperator');
+      const noticeTitle = document.getElementById('roleNoticeTitle');
+      const noticeDesc = document.getElementById('roleNoticeDesc');
+      const inputUser = document.getElementById('inputUser');
+      const submitText = document.getElementById('authSubmitText');
+
+      if (role === 'admin') {
+        tabAdmin.className = "py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow";
+        tabOperator.className = "py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-indigo-200 hover:text-white";
+        noticeTitle.innerText = "Administrator Level 5 Elevation";
+        noticeDesc.innerText = "Full write permissions: kinematics recalibration, firmware OTA flashing, and hardware safety trip controls.";
+        inputUser.value = "admin.director@layeredtech.internal";
+        submitText.innerText = "Authenticate & Elevate Session";
+      } else {
+        tabOperator.className = "py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow";
+        tabAdmin.className = "py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-indigo-200 hover:text-white";
+        noticeTitle.innerText = "Assembly Floor Operator Access";
+        noticeDesc.innerText = "Standard monitoring: cycle logs visualization, tray queue inspection, and status reporting telemetry.";
+        inputUser.value = "operator.cell4@layeredtech.internal";
+        submitText.innerText = "Switch to Operator Profile";
+      }
+    }
+
+    // Role switcher on the top title bar
+    function setAuthRole(role) {
+      const btnOp = document.getElementById('btnRoleOperator');
+      const btnAd = document.getElementById('btnRoleAdmin');
+
+      if (role === 'admin') {
+        btnAd.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
+        btnOp.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition";
+        switchAuthTab('admin');
+      } else {
+        btnOp.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
+        btnAd.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition";
+        switchAuthTab('operator');
+      }
+    }
+
+    // Handle Authentication Submit
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      alert(`Access granted for ${activePortal.toUpperCase()} profile at Station KUKA-AX900.`);
+      setAuthRole(activePortal);
+      toggleAuthModal();
+    }
+
+    // Keyboard shortcut (⌘K or '/') for Search trigger
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        const searchInput = document.querySelector('input[type="text"]');
+        if (searchInput) searchInput.focus();
+      }
+    });
+  </script>
+<!-- END: Interactive Dashboard Functionality Script -->
+</body></html>

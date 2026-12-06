@@ -1,0 +1,11 @@
+powershell- # 1. Start the Django server
+python manage.py runserver 127.0.0.1:8000
+
+open browser- http://127.0.0.1:8000/
+
+Auth-
+Administrator: admin / admin123
+Engineer: engineer / engineer123
+Supervisor: supervisor / supervisor123
+
+

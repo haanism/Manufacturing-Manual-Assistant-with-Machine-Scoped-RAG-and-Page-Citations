@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Layer Tech Industries — Register Account</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 py-8">
+  <div class="max-w-md w-full glass-card rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-8 text-white text-center relative">
+      <div class="w-16 h-16 rounded-2xl bg-indigo-600/30 border border-indigo-400/40 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-indigo-500/20 text-indigo-300">
+        <i class="fa-solid fa-user-plus text-2xl"></i>
+      </div>
+      <h2 class="text-2xl font-black tracking-tight">Create Personnel Account</h2>
+      <p class="text-xs text-indigo-200 mt-1 font-mono uppercase tracking-widest">Layer Tech Industries</p>
+      <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        DEFAULT ROLE: FACTORY ENGINEER
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="p-6">
+      <!-- Django Messages -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="p-3 mb-4 rounded-xl text-xs font-medium {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-indigo-50 text-indigo-700 border border-indigo-200{% endif %} flex items-center gap-2">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Form Error Summary -->
+      {% if form.errors %}
+        <div class="p-3.5 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+          <div class="font-bold flex items-center gap-1.5 mb-1 text-rose-900">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>Please resolve the following issues:</span>
+          </div>
+          <ul class="list-disc list-inside space-y-0.5 pl-1 text-[11px]">
+            {% for field, errors in form.errors.items %}
+              {% for error in errors %}
+                <li><strong>{{ field|title }}:</strong> {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <!-- Registration Form -->
+      <form method="POST" action="{% url 'register' %}" class="space-y-3.5">
+        {% csrf_token %}
+
+        <!-- Username / Badge ID -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Badge ID / Username <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <i class="fa-solid fa-id-badge absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+            {{ form.username }}
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">Unique identifier for system authentication</span>
+        </div>
+
+        <!-- Name Fields -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">First Name</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              {{ form.first_name }}
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Last Name</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              {{ form.last_name }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Work Email</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+            {{ form.email }}
+          </div>
+        </div>
+
+        <!-- Passwords -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Passcode / Password <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+            {{ form.password }}
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">Minimum 6 characters</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Confirm Passcode <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <i class="fa-solid fa-shield-halved absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+            {{ form.confirm_password }}
+          </div>
+        </div>
+
+        <!-- Role Provisioning Notice -->
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-indigo-900 flex items-start gap-2">
+          <i class="fa-solid fa-circle-check text-indigo-600 mt-0.5"></i>
+          <div>
+            <span class="font-bold">Automatic Engineer Role Assignment:</span>
+            New registrations immediately receive access to query equipment manuals. Administrators can elevate permissions via the Admin Dashboard.
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Complete Registration &amp; Enter Dashboard</span>
+        </button>
+
+        <!-- Back to Login -->
+        <div class="pt-2 text-center">
+          <p class="text-xs text-slate-500">
+            Already have an active badge?
+            <a href="{% url 'login' %}" class="font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition ml-1">
+              Sign In Here →
+            </a>
+          </p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-4 bg-slate-50 border-t border-slate-100 text-center text-[11px] text-slate-400 font-mono">
+      Layer Tech Industries • ISO-9001 Compliance Verified
+    </div>
+  </div>
+</body>
+</html>

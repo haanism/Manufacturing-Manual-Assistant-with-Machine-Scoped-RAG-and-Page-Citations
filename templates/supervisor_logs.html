@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Layer Tech Industries — Supervisor Query Audit Ledger</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      background: linear-gradient(135deg, #eaf0f9 0%, #dbe7f6 50%, #e2ecf9 100%);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+  </style>
+</head>
+<body class="text-slate-700 antialiased p-3 lg:p-6">
+  <div class="max-w-[1720px] mx-auto min-h-[94vh] rounded-3xl overflow-hidden shadow-2xl border border-white/60 bg-[#edf3fc]/90 flex flex-col">
+    
+    <!-- Header -->
+    <header class="glass-panel px-6 py-4 border-b border-slate-200/60 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'dashboard' %}" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+          <h1 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span>Supervisor &amp; Administrator Audit Ledger</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase">Read-Only Global View</span>
+          </h1>
+          <p class="text-xs text-slate-500 font-mono">Real-time audit log of all maintenance queries, model generations, and citations</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="{% url 'dashboard' %}" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition">
+          Return to Assistant Dashboard
+        </a>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 p-6 space-y-4">
+      
+      <!-- Filters -->
+      <div class="glass-panel p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+        <form method="GET" class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase">Filter Status</label>
+            <select name="status" onchange="this.form.submit()" class="text-xs py-1.5 px-3 rounded-xl border border-slate-200 bg-white">
+              <option value="">All Statuses</option>
+              <option value="ANSWERED" {% if status_filter == 'ANSWERED' %}selected{% endif %}>Answered Only</option>
+              <option value="INSUFFICIENT_EVIDENCE" {% if status_filter == 'INSUFFICIENT_EVIDENCE' %}selected{% endif %}>Insufficient Evidence Only</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase">Filter Machine</label>
+            <select name="machine" onchange="this.form.submit()" class="text-xs py-1.5 px-3 rounded-xl border border-slate-200 bg-white">
+              <option value="">All Machines</option>
+              <option value="M-HP200" {% if machine_filter == 'M-HP200' %}selected{% endif %}>M-HP200</option>
+              <option value="M-AC90" {% if machine_filter == 'M-AC90' %}selected{% endif %}>M-AC90</option>
+            </select>
+          </div>
+
+          {% if status_filter or machine_filter %}
+            <div class="pt-3">
+              <a href="{% url 'supervisor_logs' %}" class="text-xs text-rose-600 hover:underline font-semibold">
+                Clear Filters
+              </a>
+            </div>
+          {% endif %}
+        </form>
+
+        <div class="text-xs font-mono text-slate-500">
+          Showing <span class="font-bold text-slate-800">{{ logs.count }}</span> audit entries
+        </div>
+      </div>
+
+      <!-- Logs Table -->
+      <div class="glass-panel rounded-2xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
+                <th class="p-3.5">Timestamp</th>
+                <th class="p-3.5">User</th>
+                <th class="p-3.5">Machine</th>
+                <th class="p-3.5">Status</th>
+                <th class="p-3.5">Question</th>
+                <th class="p-3.5">Grounded Answer</th>
+                <th class="p-3.5">Citations</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for log in logs %}
+                <tr class="hover:bg-indigo-50/40 transition">
+                  <td class="p-3.5 font-mono text-slate-500 whitespace-nowrap">
+                    {{ log.timestamp|date:"Y-m-d H:i:s" }}
+                  </td>
+                  <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">
+                    {{ log.engineer.username|default:"Anonymous" }}
+                  </td>
+                  <td class="p-3.5 font-mono font-bold text-indigo-700 whitespace-nowrap">
+                    {{ log.machine_id }}
+                  </td>
+                  <td class="p-3.5 whitespace-nowrap">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase {% if log.status == 'ANSWERED' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                      {{ log.status }}
+                    </span>
+                  </td>
+                  <td class="p-3.5 text-slate-800 max-w-xs font-medium">
+                    {{ log.question_text }}
+                  </td>
+                  <td class="p-3.5 text-slate-600 max-w-md line-clamp-3">
+                    {{ log.answer_text }}
+                  </td>
+                  <td class="p-3.5">
+                    {% if log.sources_json %}
+                      <div class="flex flex-wrap gap-1.5">
+                        {% for source in log.sources_json %}
+                          <a href="{% if source.pdf_url %}{% if '#page=' in source.pdf_url %}{{ source.pdf_url }}{% else %}{{ source.pdf_url }}#page={{ source.page_number }}{% endif %}{% elif source.document.pdf_file.url %}{{ source.document.pdf_file.url }}#page={{ source.page_number }}{% endif %}"
+                             target="_blank" rel="noopener noreferrer"
+                             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] transition border border-indigo-100"
+                             title="{{ source.title }} (Page {{ source.page_number }})">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i>
+                            <span>{{ source.document_id }} (p.{{ source.page_number }})</span>
+                          </a>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      <span class="text-slate-300 font-mono text-[10px]">None</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="7" class="p-8 text-center text-slate-400">
+                    No query logs recorded matching the criteria.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+</body>
+</html>
